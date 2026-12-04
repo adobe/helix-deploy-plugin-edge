@@ -61,10 +61,14 @@ async function extractZip(zipPath, destDir) {
 }
 
 /**
- * Wait for server to be ready by polling
+ * Wait for server to be ready by polling. Gives up early if the server process exits.
+ * The first start can be slow: npx may need to download the CLI.
  */
-async function waitForServer(url, maxAttempts = 30, interval = 500) {
+async function waitForServer(url, { proc, output } = {}, maxAttempts = 180, interval = 500) {
   for (let i = 0; i < maxAttempts; i += 1) {
+    if (proc && proc.exitCode !== null) {
+      throw new Error(`Server process exited with ${proc.exitCode}:\n${output?.stderr}`);
+    }
     try {
       const response = await fetch(url);
       if (response.ok) {
@@ -77,7 +81,7 @@ async function waitForServer(url, maxAttempts = 30, interval = 500) {
       setTimeout(r, interval);
     });
   }
-  throw new Error(`Server at ${url} did not become ready`);
+  throw new Error(`Server at ${url} did not become ready:\n${output?.stderr ?? ''}`);
 }
 
 /**
@@ -205,14 +209,14 @@ no_bundle = true
 
     // Start wrangler
     const port = 8787 + Math.floor(Math.random() * 1000);
-    const { proc } = spawnProcess('npx', ['wrangler', 'dev', '--port', String(port), '--local'], {
+    const server = spawnProcess('npx', ['wrangler', 'dev', '--port', String(port), '--local'], {
       cwd: extractDir,
       env: { ...process.env, CLOUDFLARE_WORKERS_TELEMETRY_OPT_OUT: '1' },
     });
 
     try {
       // Wait for server
-      await waitForServer(`http://127.0.0.1:${port}/`);
+      await waitForServer(`http://127.0.0.1:${port}/`, server);
 
       // Test the worker
       const response = await fetch(`http://127.0.0.1:${port}/`);
@@ -221,7 +225,7 @@ no_bundle = true
       const text = await response.text();
       assert.ok(text.includes('cloudflare'), 'Worker should detect Cloudflare platform');
     } finally {
-      proc.kill('SIGTERM');
+      server.proc.kill('SIGTERM');
       // Give it time to shut down
       await new Promise((r) => {
         setTimeout(r, 1000);
@@ -316,13 +320,13 @@ TEST = "test"
 
     // Start Viceroy
     const port = 7676 + Math.floor(Math.random() * 1000);
-    const { proc } = spawnProcess('fastly', ['compute', 'serve', '--skip-build', '--addr', `127.0.0.1:${port}`], {
+    const server = spawnProcess('fastly', ['compute', 'serve', '--skip-build', '--addr', `127.0.0.1:${port}`], {
       cwd: extractDir,
     });
 
     try {
       // Wait for server
-      await waitForServer(`http://127.0.0.1:${port}/`);
+      await waitForServer(`http://127.0.0.1:${port}/`, server);
 
       // Test the worker
       const response = await fetch(`http://127.0.0.1:${port}/`);
@@ -331,7 +335,7 @@ TEST = "test"
       const text = await response.text();
       assert.ok(text.includes('compute-at-edge') || text.includes('fastly'), 'Worker should detect Fastly platform');
     } finally {
-      proc.kill('SIGTERM');
+      server.proc.kill('SIGTERM');
       await new Promise((r) => {
         setTimeout(r, 1000);
       });
