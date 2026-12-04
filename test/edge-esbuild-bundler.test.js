@@ -14,7 +14,23 @@
 
 import assert from 'assert';
 import http from 'http';
+import path from 'path';
+import fse from 'fs-extra';
 import EdgeESBuildBundler from '../src/EdgeESBuildBundler.js';
+import { createTestRoot } from './utils.js';
+
+async function withServer(handler, fn) {
+  const server = http.createServer(handler);
+  await new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  try {
+    const { port } = server.address();
+    return await fn(`http://127.0.0.1:${port}/`);
+  } finally {
+    server.close();
+  }
+}
 
 describe('EdgeESBuildBundler Tests', () => {
   it('detects available commands', () => {
@@ -35,6 +51,93 @@ describe('EdgeESBuildBundler Tests', () => {
     } finally {
       server.close();
     }
+  });
+
+  it('treats client errors as a ready server', async () => {
+    const bundler = new EdgeESBuildBundler({});
+    const ready = await withServer((req, res) => {
+      res.statusCode = 404;
+      res.end();
+    }, (url) => bundler.waitForServer(url, 2000, 50));
+    assert.strictEqual(ready, true);
+  });
+
+  it('keeps waiting while the server returns server errors', async () => {
+    const bundler = new EdgeESBuildBundler({});
+    const ready = await withServer((req, res) => {
+      res.statusCode = 503;
+      res.end();
+    }, (url) => bundler.waitForServer(url, 200, 50));
+    assert.strictEqual(ready, false);
+  });
+
+  it('rejects a config without bundle or dependency paths', async () => {
+    await assert.rejects(
+      new EdgeESBuildBundler({}).createBundle(),
+      /edge bundle path is undefined/,
+    );
+    await assert.rejects(
+      new EdgeESBuildBundler({ edgeBundle: 'dist/bundle.js' }).createBundle(),
+      /dependencies info path is undefined/,
+    );
+  });
+
+  describe('createBundle', () => {
+    let testRoot;
+
+    beforeEach(async () => {
+      testRoot = await createTestRoot();
+      await fse.outputFile(path.resolve(testRoot, 'src', 'index.js'), [
+        "import { fetch } from '@adobe/fetch';",
+        "import ext from 'my-external';",
+        'export const main = () => fetch(ext);',
+      ].join('\n'));
+      await fse.outputFile(path.resolve(testRoot, 'entry.js'), [
+        "import { main } from './main.js';",
+        "import { env } from 'fastly:env';",
+        'export default { fetch: (req) => main(req, env) };',
+      ].join('\n'));
+    });
+
+    afterEach(async () => {
+      await fse.remove(testRoot);
+    });
+
+    function createBundler(cfg) {
+      return new EdgeESBuildBundler({
+        cwd: testRoot,
+        file: path.resolve(testRoot, 'src', 'index.js'),
+        adapterFile: path.resolve(testRoot, 'entry.js'),
+        edgeBundle: path.resolve(testRoot, 'dist', 'bundle.js'),
+        depFile: path.resolve(testRoot, 'dist', 'deps.json'),
+        dependencies: {},
+        log: { info: () => {}, warn: () => {} },
+        ...cfg,
+      });
+    }
+
+    it('bundles with aliases and externals', async () => {
+      const bundler = createBundler({ externals: ['my-external', /ignored-regexp/] });
+      await bundler.createBundle();
+      const bundle = await fse.readFile(path.resolve(testRoot, 'dist', 'bundle.js'), 'utf-8');
+      assert.match(bundle, /from "my-external"/);
+      assert.match(bundle, /from "fastly:env"/);
+      assert.doesNotMatch(bundle, /@adobe\/fetch/);
+      assert.ok(await fse.pathExists(path.resolve(testRoot, 'dist', 'deps.json')));
+    });
+
+    it('minifies and reports progress', async () => {
+      const progress = [];
+      const bundler = createBundler({
+        edgeExternals: ['my-external'],
+        minify: true,
+        progressHandler: (pct, msg) => progress.push(msg),
+      });
+      const config = await bundler.getESBuildConfig();
+      assert.strictEqual(config.minify, true);
+      await bundler.createBundle();
+      assert.ok(progress.length > 0);
+    });
   });
 
   it('gives up waiting for a server that never starts', async () => {
