@@ -1,3 +1,16 @@
+# [1.4.0](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.2...v1.4.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update external fixes ([#102](https://github.com/adobe/helix-deploy-plugin-edge/issues/102)) ([abfa887](https://github.com/adobe/helix-deploy-plugin-edge/commit/abfa887d94aa0be82fb6fe3f7af904456801aa9f))
+* exit mocha after tests so spawned runtimes cannot hang CI ([68c2de7](https://github.com/adobe/helix-deploy-plugin-edge/commit/68c2de7e8104f72eb87ff0b2cb52ae1d52be6ed9))
+
+
+### Features
+
+* add ESBuild-based edge bundler ([8312d9c](https://github.com/adobe/helix-deploy-plugin-edge/commit/8312d9c39af66448a01e696974ca080b628097d9))
+
 ## [1.3.2](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.1...v1.3.2) (2026-12-04)
 
 
