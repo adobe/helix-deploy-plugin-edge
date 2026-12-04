@@ -1,3 +1,10 @@
+## [1.3.2](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.1...v1.3.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency form-data to v4.0.6 [security] ([#101](https://github.com/adobe/helix-deploy-plugin-edge/issues/101)) ([02c05bc](https://github.com/adobe/helix-deploy-plugin-edge/commit/02c05bca528fd5533b0b1bbefe12ab89a9a78ec4))
+
 ## [1.3.1](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.0...v1.3.1) (2026-12-04)
 
 
