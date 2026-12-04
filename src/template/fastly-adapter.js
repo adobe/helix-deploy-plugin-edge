@@ -22,8 +22,6 @@ export function getEnvInfo(req, env) {
   const functionFQN = `${env('FASTLY_CUSTOMER_ID')}-${functionName}-${serviceVersion}`;
   const txId = req.headers.get('x-transaction-id') ?? env('FASTLY_TRACE_ID');
 
-  console.debug('Env info sv: ', serviceVersion, ' reqId: ', requestId, ' region: ', region, ' functionName: ', functionName, ' functionFQN: ', functionFQN, ' txId: ', txId);
-
   return {
     functionFQN,
     functionName,
@@ -46,7 +44,6 @@ export async function handleRequest(event) {
     const { request } = event;
     const env = await getEnvironmentInfo(request);
 
-    console.log('Fastly Adapter is here');
     let packageParams;
     // eslint-disable-next-line import/no-unresolved,global-require
     const { main } = require('./main.js');
@@ -78,7 +75,6 @@ export async function handleRequest(event) {
             return target.get(prop);
           } catch {
             if (packageParams) {
-              console.log('Using cached params');
               return packageParams[prop];
             }
             const url = target.get('_package');
@@ -131,7 +127,6 @@ export default function fastly() {
   try {
     // todo: find better way to detect fastly environment, eg: import 'fastly:env'
     if (CacheOverride) {
-      console.log('detected fastly environment');
       return handleRequest;
     }
   } catch {

@@ -1,3 +1,11 @@
+## [1.3.1](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.0...v1.3.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update adobe fixes ([#92](https://github.com/adobe/helix-deploy-plugin-edge/issues/92)) ([b2da4f2](https://github.com/adobe/helix-deploy-plugin-edge/commit/b2da4f27844e45118de9be027e56ea9a4c2eb138))
+* stop logging on every request in the edge adapters ([75b602c](https://github.com/adobe/helix-deploy-plugin-edge/commit/75b602cdb30bd84f0a5c5aba272ac2c55d41183d))
+
 # [1.3.0](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.2.3...v1.3.0) (2026-11-10)
 
 

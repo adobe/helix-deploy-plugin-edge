@@ -66,7 +66,6 @@ export async function handleRequest(event) {
 export default function cloudflare() {
   try {
     if (caches.default) {
-      console.log('detected cloudflare environment');
       return handleRequest;
     }
   } catch {
