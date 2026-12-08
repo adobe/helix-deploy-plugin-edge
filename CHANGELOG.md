@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.4.0...v1.4.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** allow @adobe/helix-deploy 14 ([7784a68](https://github.com/adobe/helix-deploy-plugin-edge/commit/7784a684a4e3720f85b784b7049f2755d884620a))
+
 # [1.4.0](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.3.2...v1.4.0) (2026-12-04)
 
 
