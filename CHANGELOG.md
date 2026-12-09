@@ -1,3 +1,10 @@
+## [1.4.2](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.4.1...v1.4.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency esbuild to v0.28.2 ([#111](https://github.com/adobe/helix-deploy-plugin-edge/issues/111)) ([b123ce4](https://github.com/adobe/helix-deploy-plugin-edge/commit/b123ce42e041fdcb9378ccff9356bb1c051ec70e))
+
 ## [1.4.1](https://github.com/adobe/helix-deploy-plugin-edge/compare/v1.4.0...v1.4.1) (2026-12-08)
 
 
